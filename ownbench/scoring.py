@@ -45,6 +45,10 @@ def _find_json_object(text: str) -> dict | None:
 
 
 def _same(actual, expected) -> bool:
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(_same(actual[k], expected[k]) for k in expected)
+    if isinstance(actual, list) and isinstance(expected, list):
+        return len(actual) == len(expected) and all(map(_same, actual, expected))
     left, right = ("" if v is None else str(v).strip().casefold() for v in (actual, expected))
     # "0042" is an identifier, not a number, so its zeros matter.
     if left == right or any(re.match(r"0\d", v) for v in (left, right)):

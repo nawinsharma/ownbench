@@ -33,3 +33,9 @@ def test_empty_expected_field_matches_null():
 def test_identifier_that_lost_its_leading_zeros_is_wrong():
     assert check_fields('{"id": 42}', {"id": "0042"}) == {"id": False}
     assert check_fields('{"rate": 0.5}', {"rate": "0.50"}) == {"rate": True}
+
+
+def test_nested_values_are_compared():
+    expected = '{"items": [{"qty": 2}]}'
+    assert fields('{"items": [{"qty": "2"}]}', expected) == 1
+    assert fields('{"items": [{"qty": 2}, {"qty": 3}]}', expected) == 0
