@@ -1,5 +1,6 @@
 """Score a model's output against the expected output. Every score is from 0 to 1."""
 import json
+import re
 
 
 def exact(output: str, expected: str) -> float:
@@ -32,11 +33,14 @@ def parse_expected(expected: str | dict) -> dict:
 
 
 def _find_json_object(text: str) -> dict | None:
-    try:
-        value = json.loads(text)
-    except json.JSONDecodeError:
-        return None
-    return value if isinstance(value, dict) else None
+    """Return the first JSON object, ignoring code fences and chat around it."""
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", text):
+        try:
+            return decoder.raw_decode(text, match.start())[0]
+        except json.JSONDecodeError:
+            continue
+    return None
 
 
 def _same(actual, expected) -> bool:

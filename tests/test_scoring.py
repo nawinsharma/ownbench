@@ -10,6 +10,8 @@ def test_exact_ignores_only_surrounding_whitespace():
 
 @pytest.mark.parametrize("output", [
     '{"total": "1200.50", "vendor": "acme"}',
+    '```json\n{"total": "1200.50", "vendor": "Acme "}\n```',
+    'Here you go: {"total": "1200.50", "vendor": "Acme", "extra": 1} Done.',
 ])
 def test_fields_accepts_equivalent_json(output):
     assert fields(output, {"total": "1200.50", "vendor": "Acme"}) == 1
