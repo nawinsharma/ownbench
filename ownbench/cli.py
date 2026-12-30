@@ -20,6 +20,7 @@ def main(
     score: Annotated[str, typer.Option(help="exact, fields, or path/to/file.py:function")] = "exact",
     cache: Annotated[Path, typer.Option(help="SQLite file with cached answers.")] = Path(".ownbench/cache.db"),
     max_tokens: Annotated[int, typer.Option(min=1, help="Output limit per answer, including reasoning.")] = 4096,
+    fresh: Annotated[bool, typer.Option("--fresh", help="Ignore cached answers and call the models again.")] = False,
 ):
     """Run your own examples through several models and compare accuracy, latency and cost."""
     if (prompt is None) == (prompt_file is None):
@@ -36,7 +37,7 @@ def main(
         results[name] = []
         with typer.progressbar(list(zip(examples, requests)), label=name) as progress:
             for example, messages in progress:
-                call = run_call(db, name, messages, max_tokens)
+                call = run_call(db, name, messages, max_tokens, fresh)
                 points = 0.0 if call.error else scorer(call.output, example.expected)
                 results[name].append(Result(call, points))
     db.close()

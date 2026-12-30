@@ -91,6 +91,12 @@ def test_rerun_uses_cache_and_retries_only_errors(bench, server):
     assert "100.0% (2/2)" in row(result.output, GOOD)
 
 
+def test_fresh_ignores_cache(bench, server):
+    bench(models=[GOOD])
+    bench("--fresh", models=[GOOD])
+    assert len(server) == 4
+
+
 def test_changed_prompt_is_not_served_from_cache(bench, server):
     bench(models=[GOOD])
     bench("--prompt", "Name the capital: {country}", models=[GOOD])

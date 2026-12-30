@@ -49,12 +49,13 @@ def build_messages(prompt: str, example: Example) -> list[dict]:
     return [{"role": "user", "content": content}]
 
 
-def run_call(db: sqlite3.Connection, model: str, messages: list[dict], max_tokens: int) -> Call:
+def run_call(db: sqlite3.Connection, model: str, messages: list[dict], max_tokens: int, fresh: bool) -> Call:
     """Return the cached answer, or ask the model. Errors are not cached, so a re-run retries them."""
     key = hashlib.sha256(json.dumps([model, messages, max_tokens]).encode()).hexdigest()
-    row = db.execute("SELECT output, latency, cost, truncated FROM calls WHERE key = ?", [key]).fetchone()
-    if row:
-        return Call(row["output"], row["latency"], row["cost"], bool(row["truncated"]))
+    if not fresh:
+        row = db.execute("SELECT output, latency, cost, truncated FROM calls WHERE key = ?", [key]).fetchone()
+        if row:
+            return Call(row["output"], row["latency"], row["cost"], bool(row["truncated"]))
 
     call = _ask(model, messages, max_tokens)
     if call.error is None:
