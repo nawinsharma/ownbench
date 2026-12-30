@@ -1,4 +1,6 @@
-from ownbench.data import load_examples
+import pytest
+
+from ownbench.data import DataError, load_examples
 
 
 def test_csv_with_one_expected_column(tmp_path):
@@ -16,3 +18,17 @@ def test_csv_with_a_column_per_expected_field(tmp_path):
     [example] = load_examples(path)
     assert example.expected == {"total": "12.50", "vendor": "Acme"}
     assert example.inputs == {"text": "hi"}
+
+
+@pytest.mark.parametrize("content, message", [
+    ("text,answer\nhi,x\n", "expected"),
+    ("text,expected\nhi,\n", "row 2"),
+    ("text,expected\nhi\n", "row 2"),
+    ("text,expected\nhi,x,extra\n", "row 2"),
+    ("text,expected\n", "No examples"),
+])
+def test_bad_csv_is_rejected(tmp_path, content, message):
+    path = tmp_path / "d.csv"
+    path.write_text(content)
+    with pytest.raises(DataError, match=message):
+        load_examples(path)
