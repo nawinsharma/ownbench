@@ -20,6 +20,9 @@ class Call:
 
 def build_messages(prompt: str, example: Example) -> list[dict]:
     content = render_prompt(prompt, example)
+    if example.image:
+        content = [{"type": "text", "text": content},
+                   {"type": "image_url", "image_url": {"url": example.image}}]
     return [{"role": "user", "content": content}]
 
 
