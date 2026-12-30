@@ -79,4 +79,9 @@ def _read_input(path: Path) -> tuple[str, str | None]:
     kind = IMAGE_TYPES.get(path.suffix.lower())
     if kind:
         return "", f"data:image/{kind};base64,{base64.b64encode(path.read_bytes()).decode()}"
-    return path.read_text(encoding="utf-8"), None
+    if path.suffix.lower() == ".pdf":
+        raise DataError(f"{path.name}: PDF is not supported. Convert it to an image or text first")
+    try:
+        return path.read_text(encoding="utf-8"), None
+    except UnicodeDecodeError:
+        raise DataError(f"{path.name} is neither an image nor UTF-8 text") from None

@@ -64,3 +64,10 @@ def test_folder_expected_without_input_is_rejected(tmp_path):
     (tmp_path / "a.expected.txt").write_text("x")
     with pytest.raises(DataError, match="a.expected.txt"):
         load_examples(tmp_path)
+
+
+def test_unsupported_file_type_is_rejected(tmp_path):
+    (tmp_path / "a.pdf").write_bytes(b"%PDF")
+    (tmp_path / "a.expected.txt").write_text("x")
+    with pytest.raises(DataError, match="a.pdf"):
+        load_examples(tmp_path)
