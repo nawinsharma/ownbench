@@ -1,6 +1,6 @@
 import pytest
 
-from ownbench.data import DataError, load_examples
+from ownbench.data import DataError, load_examples, render_prompt
 
 
 def test_csv_with_one_expected_column(tmp_path):
@@ -71,3 +71,10 @@ def test_unsupported_file_type_is_rejected(tmp_path):
     (tmp_path / "a.expected.txt").write_text("x")
     with pytest.raises(DataError, match="a.pdf"):
         load_examples(tmp_path)
+
+
+def test_prompt_fills_columns_but_leaves_json_and_inserted_text_alone(tmp_path):
+    path = tmp_path / "d.csv"
+    path.write_text("text,expected\nsee {text},x\n")
+    [example] = load_examples(path)
+    assert render_prompt('Return {"a": 1}: {text}', example) == 'Return {"a": 1}: see {text}'

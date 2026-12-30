@@ -1,6 +1,7 @@
 """Load labelled examples from a CSV file or a folder."""
 import base64
 import csv
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +25,11 @@ def load_examples(path: Path) -> list[Example]:
     if not examples:
         raise DataError(f"No examples found in {path}")
     return examples
+
+
+def render_prompt(template: str, example: Example) -> str:
+    """Fill {column} placeholders. Other braces, such as JSON, are left alone."""
+    return re.sub(r"\{(\w+)\}", lambda match: example.inputs[match[1]], template)
 
 
 def _load_csv(path: Path) -> list[Example]:
