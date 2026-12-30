@@ -1,7 +1,12 @@
-"""Summarise results per model."""
+"""Summarise results per model and write the HTML report."""
 from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
 from statistics import mean, median
 
+from jinja2 import Environment, PackageLoader
+
+from .data import Example
 from .runner import Call
 
 
@@ -57,3 +62,17 @@ def summarise(model: str, results: list[Result]) -> Summary:
         slowest=max(latencies) if latencies else None,
         cost_per_1000=mean(costs) * 1000 if costs and None not in costs else None,
     )
+
+
+def write_report(path: Path, dataset: str, prompt: str, scorer: str, examples: list[Example],
+                 summaries: list[Summary]) -> None:
+    environment = Environment(loader=PackageLoader("ownbench", "."), autoescape=True)
+    environment.filters["seconds"] = seconds
+    html = environment.get_template("report.html.j2").render(
+        dataset=dataset, prompt=prompt, scorer=scorer, total=len(examples), summaries=summaries,
+        best_accuracy=max(s.accuracy for s in summaries),
+        best_latency=min((s.latency for s in summaries if s.latency is not None), default=None),
+        best_cost=min((s.cost_per_1000 for s in summaries if s.cost_per_1000 is not None), default=None),
+        created=datetime.now().strftime("%Y-%m-%d %H:%M"),
+    )
+    path.write_text(html, encoding="utf-8")

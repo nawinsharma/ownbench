@@ -4,7 +4,7 @@ from typing import Annotated, Optional
 import typer
 
 from .data import load_examples
-from .report import Result, seconds, summarise
+from .report import Result, seconds, summarise, write_report
 from .runner import build_messages, open_cache, run_call
 from .scoring import exact, fields, load_scorer, parse_expected
 
@@ -18,6 +18,7 @@ def main(
     prompt: Annotated[Optional[str], typer.Option(help="Prompt with {column} placeholders.")] = None,
     prompt_file: Annotated[Optional[Path], typer.Option(exists=True, dir_okay=False)] = None,
     score: Annotated[str, typer.Option(help="exact, fields, or path/to/file.py:function")] = "exact",
+    out: Annotated[Path, typer.Option(help="Where to write the HTML report.")] = Path("ownbench-report.html"),
     cache: Annotated[Path, typer.Option(help="SQLite file with cached answers.")] = Path(".ownbench/cache.db"),
     max_tokens: Annotated[int, typer.Option(min=1, help="Output limit per answer, including reasoning.")] = 4096,
     fresh: Annotated[bool, typer.Option("--fresh", help="Ignore cached answers and call the models again.")] = False,
@@ -57,3 +58,6 @@ def main(
     for s in summaries:
         errors = f"  {s.errors} errors" if s.errors else ""
         typer.echo(f"{s.model:<{width}}  {s.accuracy_text:<16}  {seconds(s.latency):>8}  {s.cost_text:>11}{errors}")
+
+    write_report(out, data.name, template, score, examples, summaries)
+    typer.echo(f"\nReport: {out}")

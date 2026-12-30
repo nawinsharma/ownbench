@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model benchmark: {{ dataset }}</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5d9de, #3a4048); --muted: light-dark(#59616b, #a3acb7);
+          --good: light-dark(#11683a, #6fd59b); --bad: light-dark(#a32020, #ff9d94); --panel: light-dark(#f5f6f8, #1d2126); }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 1200px; margin: 0 auto; padding: 32px 20px;
+         background: light-dark(#fff, #14171a); color: light-dark(#1b1f24, #e8ebee); }
+  h1 { font-size: 1.6rem; margin: 0; } h2 { font-size: 1.2rem; margin: 40px 0 8px; } h3 { font-size: 1rem; margin: 0 0 8px; }
+  p { margin: 4px 0 16px; } .muted { color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  .best { font-weight: 700; color: var(--good); }
+  .good { color: var(--good); } .bad { color: var(--bad); }
+  pre { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
+        background: var(--panel); padding: 10px; border-radius: 6px; max-height: 320px; overflow-y: auto; }
+  summary { cursor: pointer; margin-bottom: 12px; } img { max-width: 100%; max-height: 480px; }
+</style>
+</head>
+<body>
+<h1>Model benchmark: {{ dataset }}</h1>
+<p class="muted">{{ total }} examples, scored by {{ scorer }}, {{ created }}</p>
+
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Model</th><th scope="col">Accuracy</th>
+    {% if scorer != "exact" %}<th scope="col">Average score</th>{% endif %}
+    <th scope="col">Median latency</th><th scope="col">Slowest</th><th scope="col">Cost per 1,000</th><th scope="col">Errors</th></tr></thead>
+  <tbody>
+  {% for s in summaries %}
+  <tr><td>{{ s.model }}</td>
+    <td {% if s.accuracy == best_accuracy %}class="best"{% endif %}>{{ s.accuracy_text }}</td>
+    {% if scorer != "exact" %}<td>{{ "%.1f%%"|format(s.average_score * 100) }}</td>{% endif %}
+    <td {% if s.latency is not none and s.latency == best_latency %}class="best"{% endif %}>{{ s.latency|seconds }}</td>
+    <td>{{ s.slowest|seconds }}</td>
+    <td {% if s.cost_per_1000 is not none and s.cost_per_1000 == best_cost %}class="best"{% endif %}>{{ s.cost_text }}</td>
+    <td {% if s.errors %}class="bad"{% endif %}>{{ s.errors }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="muted">Bold marks the best value in each column. Accuracy counts fully correct answers, and an error counts as wrong.
+Latency and cost cover answered calls only. Cost is LiteLLM's list-price estimate and excludes your own hardware.
+With {{ total }} examples, one answer moves accuracy by {{ "%.1f"|format(100 / total) }} points, so treat small gaps as ties.</p>
+
+<details><summary>Prompt</summary><pre>{{ prompt }}</pre></details>
+
+</body>
+</html>

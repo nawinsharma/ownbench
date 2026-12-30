@@ -82,6 +82,9 @@ def test_three_models_are_compared(bench, server, tmp_path):
     assert "unknown" in row(result.output, BAD)
     assert "2 errors" in row(result.output, BROKEN)
 
+    html = (tmp_path / "ownbench-report.html").read_text()
+    assert "100.0% (2/2)" in html
+
 
 def test_rerun_uses_cache_and_retries_only_errors(bench, server):
     bench()
