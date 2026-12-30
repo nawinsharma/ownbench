@@ -29,6 +29,12 @@ def load_examples(path: Path) -> list[Example]:
 
 def render_prompt(template: str, example: Example) -> str:
     """Fill {column} placeholders. Other braces, such as JSON, are left alone."""
+    names = re.findall(r"\{(\w+)\}", template)
+    unknown = [name for name in names if name not in example.inputs]
+    if unknown:
+        raise DataError(f"Prompt uses {{{unknown[0]}}}, but the inputs are: {', '.join(example.inputs) or 'none'}")
+    if not names and not example.image:
+        raise DataError(f"Prompt never uses the input. Add one of: {', '.join(f'{{{n}}}' for n in example.inputs)}")
     return re.sub(r"\{(\w+)\}", lambda match: example.inputs[match[1]], template)
 
 

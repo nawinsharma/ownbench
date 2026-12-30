@@ -78,3 +78,12 @@ def test_prompt_fills_columns_but_leaves_json_and_inserted_text_alone(tmp_path):
     path.write_text("text,expected\nsee {text},x\n")
     [example] = load_examples(path)
     assert render_prompt('Return {"a": 1}: {text}', example) == 'Return {"a": 1}: see {text}'
+
+
+@pytest.mark.parametrize("prompt", ["Read {expected}", "Read {typo}", "No input at all"])
+def test_prompt_that_misses_the_data_is_rejected(tmp_path, prompt):
+    path = tmp_path / "d.csv"
+    path.write_text("text,expected\nhi,x\n")
+    [example] = load_examples(path)
+    with pytest.raises(DataError):
+        render_prompt(prompt, example)
