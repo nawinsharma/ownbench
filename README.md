@@ -27,6 +27,16 @@ Open `ownbench-report.html` when it finishes. Model names follow [LiteLLM](https
 
 `examples/invoices.csv` holds 30 synthetic invoices written for this repo. Use them to try the tool, not to pick a model.
 
+## Your data
+
+**CSV.** Every column can be used in the prompt as `{column}`, except the expected ones.
+
+- One `expected` column, or one `expected.<field>` column per field.
+- Optional `id` column to name each example.
+- Optional `file` column with a path relative to the CSV. Images are attached to the prompt. Text files fill `{file}`.
+
+**Folder.** Pair each input with a label: `scan1.png` with `scan1.expected.json`, or `note.txt` with `note.expected.txt`. Text inputs fill `{input}`. PDFs are not supported, so convert them to images or text first.
+
 ## Tests
 
 ```bash
