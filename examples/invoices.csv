@@ -1,0 +1,129 @@
+id,text,expected.vendor,expected.invoice_number,expected.date,expected.total,expected.currency
+inv-01,"INVOICE Northwind Paper Co. No. NP-1042. Date: 2026-03-04. Subtotal $420.00, tax $33.60. Total due: $453.60",Northwind Paper Co.,NP-1042,2026-03-04,453.60,USD
+inv-02,Bluefin Hosting Ltd | Invoice 000871 | Issued 12 Jan 2026 | Due 11 Feb 2026 | Hosting 1 yr £240.00 | VAT 20% £48.00 | Amount payable £288.00,Bluefin Hosting Ltd,000871,2026-01-12,288.00,GBP
+inv-03,"Rechnung Nr. R-2026-118
+Müller Werkzeuge GmbH
+Datum: 05.02.2026
+Netto 1.250,00 EUR
+MwSt 19% 237,50 EUR
+Gesamt 1.487,50 EUR",Müller Werkzeuge GmbH,R-2026-118,2026-02-05,1487.50,EUR
+inv-04,"FACTURE F-3307
+Boulangerie Lenoir SARL
+Date : 18/04/2026
+Total HT 96,00 €
+TVA 5,5% 5,28 €
+Total TTC 101,28 €",Boulangerie Lenoir SARL,F-3307,2026-04-18,101.28,EUR
+inv-05,"From: Kestrel Design Studio
+To: Harbor Foods Inc.
+Invoice #221
+May 9, 2026
+Logo refresh $1,800
+Deposit received -$900
+Balance due $900",Kestrel Design Studio,221,2026-05-09,900.00,USD
+inv-06,"Bill to: Apex Dental Group
+Remit to: ClearWater Supply LLC
+Inv no CW/5519
+Invoice date 03/27/2026 (MM/DD/YYYY)
+Total USD 76.45",ClearWater Supply LLC,CW/5519,2026-03-27,76.45,USD
+inv-07,"Tanaka Print K.K.
+請求書番号 T-0098
+発行日 2026年2月14日
+小計 ¥30,000
+消費税 ¥3,000
+合計 ¥33,000",Tanaka Print K.K.,T-0098,2026-02-14,33000,JPY
+inv-08,"Invoice 77-A, Orchard Legal Partners. Dated 30 June 2026. Fees CAD 2,150.00, HST CAD 279.50. Total CAD 2,429.50. Previous balance (paid): CAD 510.00",Orchard Legal Partners,77-A,2026-06-30,2429.50,CAD
+inv-09,"** PAID ** Pixel & Pine Photography, invoice PP2026-07, 1 July 2026. Session AUD 650.00 incl. GST AUD 59.09. Total AUD 650.00. Amount outstanding: AUD 0.00",Pixel & Pine Photography,PP2026-07,2026-07-01,650.00,AUD
+inv-10,"Purchase order: PO-88120
+Invoice: 88210
+Supplier: Ironbridge Fasteners
+Date: 2026/08/02
+Goods 312.40
+Freight 25.00
+Total 337.40 USD",Ironbridge Fasteners,88210,2026-08-02,337.40,USD
+inv-11,Skyline Couriers | Acct 40021 | Invoice SC-40210 | 15-Sep-2026 | 14 deliveries @ $11.25 | Total $157.50,Skyline Couriers,SC-40210,2026-09-15,157.50,USD
+inv-12,"Fattura n. 45/2026
+Officine Rossi S.r.l.
+Data 07/10/2026 (gg/mm/aaaa)
+Imponibile € 800,00
+IVA 22% € 176,00
+Totale € 976,00",Officine Rossi S.r.l.,45/2026,2026-10-07,976.00,EUR
+inv-13,Invoice from Maple Street Cleaning. Number: 0034. Date: Nov 3 2026. 4 visits at $85 each. 10% loyalty discount -$34.00. You owe $306.00.,Maple Street Cleaning,0034,2026-11-03,306.00,USD
+inv-14,"Helix Labs Inc.
+Invoice HX-9001
+Invoice date: 2026-01-31
+Service period: 2026-01-01 to 2026-01-31
+API usage $1,204.33
+Credits -$200.00
+Total $1,004.33",Helix Labs Inc.,HX-9001,2026-01-31,1004.33,USD
+inv-15,"GREENLEAF GARDENS
+inv. gg-512
+22 Mar 2026
+plants 118.00
+soil 42.50
+sales tax 12.84
+TOTAL 173.34 (US dollars)",Greenleaf Gardens,gg-512,2026-03-22,173.34,USD
+inv-16,"Factura A-1190
+Talleres Vega S.A.
+Fecha: 9 de mayo de 2026
+Base 540,00 €
+IVA 21% 113,40 €
+Total 653,40 €",Talleres Vega S.A.,A-1190,2026-05-09,653.40,EUR
+inv-17,"Alpine Ski Rentals AG, Rechnung 2026-0007, 19.12.2026. Miete CHF 410.00. MWST enthalten. Total CHF 410.00",Alpine Ski Rentals AG,2026-0007,2026-12-19,410.00,CHF
+inv-18,"Quill Copywriting
+Invoice no: Q19
+Sent: 2 April 2026
+Pay by: 2 May 2026
+3 articles x £150 = £450
+Late fee if unpaid by due date: £25
+Total: £450",Quill Copywriting,Q19,2026-04-02,450.00,GBP
+inv-19,"Statement of invoice INV0000456 by Delta Freight Services, dated 2026-06-11. Line haul 2,300.00; fuel surcharge 184.00; total 2,484.00 USD.",Delta Freight Services,INV0000456,2026-06-11,2484.00,USD
+inv-20,"Sunrise Yoga Pvt Ltd
+Invoice SY/26/031
+Date 25-03-2026 (DD-MM-YYYY)
+Corporate classes Rs. 1,20,000.00
+GST 18% Rs. 21,600.00
+Grand total INR 1,41,600.00",Sunrise Yoga Pvt Ltd,SY/26/031,2026-03-25,141600.00,INR
+inv-21,"Invoice 5120 replaces cancelled invoice 5119. Falcon Security Systems. Date 14 Aug 2026. Install $2,000.00. Tax $165.00. Total $2,165.00",Falcon Security Systems,5120,2026-08-14,2165.00,USD
+inv-22,"Nordlys Kaffe AS
+Faktura 10077
+Fakturadato 03.09.2026
+Forfallsdato 17.09.2026
+Sum eks. mva 1 600,00
+Mva 15% 240,00
+Å betale NOK 1 840,00",Nordlys Kaffe AS,10077,2026-09-03,1840.00,NOK
+inv-23,"Client: Vertex Media. Contractor: Rowan Ellery Consulting. Invoice REC-12. Oct 20, 2026. 16 hours at $95/hr. Total $1,520.00.",Rowan Ellery Consulting,REC-12,2026-10-20,1520.00,USD
+inv-24,"Copperfield Books
+Order 7781 / Invoice 1187
+2026-11-28
+3 x Atlas 29.99
+Shipping 6.50
+Total 96.47 EUR",Copperfield Books,1187,2026-11-28,96.47,EUR
+inv-25,Tidewater Electric Co-op invoice TE-300412. Bill date 02/05/2026 (month first). Current charges $88.12. Past due $41.00. Total amount due $129.12.,Tidewater Electric Co-op,TE-300412,2026-02-05,129.12,USD
+inv-26,"Studio Mikkelsen ApS | Faktura 0215 | 28.01.2026 | Design DKK 12.000,00 | Moms 25% DKK 3.000,00 | I alt DKK 15.000,00",Studio Mikkelsen ApS,0215,2026-01-28,15000.00,DKK
+inv-27,"INVOICE
+No: B-77/3
+Beacon Tutoring
+issued on the 6th of April, 2026
+five lessons, forty dollars each
+total: two hundred US dollars",Beacon Tutoring,B-77/3,2026-04-06,200.00,USD
+inv-28,"Summit Outdoor Gear, a brand of SOG Holdings Inc.
+Invoice from: Summit Outdoor Gear
+Ref 6604-X
+Date 2026.07.23
+Tents 899.00
+Refund -100.00
+Total 799.00 USD",Summit Outdoor Gear,6604-X,2026-07-23,799.00,USD
+inv-29,"Harborview Catering
+Quote ref: Q-310
+Invoice ref: HC-310
+Event date: 12 Dec 2026
+Invoice date: 1 Dec 2026
+40 guests at €32
+Total €1,280.00",Harborview Catering,HC-310,2026-12-01,1280.00,EUR
+inv-30,"Lumen Software B.V.
+Invoice LS-2026-0093
+17 May 2026
+5 seats x $19.00 x 12 months
+Subtotal $1,140.00
+Reverse charge VAT 0%
+Total $1,140.00",Lumen Software B.V.,LS-2026-0093,2026-05-17,1140.00,USD

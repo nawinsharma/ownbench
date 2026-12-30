@@ -1,0 +1,12 @@
+Extract these fields from the invoice below:
+- vendor: the company that issued the invoice
+- invoice_number: exactly as written
+- date: the invoice date, as YYYY-MM-DD
+- total: the invoice total including tax, as a plain number such as 1234.50
+- currency: the three-letter ISO code
+
+Reply with one JSON object only, for example:
+{"vendor": "...", "invoice_number": "...", "date": "...", "total": 0.00, "currency": "..."}
+
+Invoice:
+{text}
