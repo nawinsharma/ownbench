@@ -108,6 +108,13 @@ def test_changed_prompt_is_not_served_from_cache(bench, server):
     assert len(server) == 4
 
 
+def test_key_is_never_written_to_disk(bench, tmp_path):
+    bench()
+    written = [p for p in tmp_path.rglob("*") if p.is_file()]
+    assert len(written) >= 3
+    assert not [p for p in written if b"sk-secret-test-key" in p.read_bytes()]
+
+
 def test_images_are_sent_to_the_model(bench, server, tmp_path):
     (tmp_path / "scans").mkdir()
     (tmp_path / "scans/a.png").write_bytes(b"png")
