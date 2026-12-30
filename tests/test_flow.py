@@ -111,3 +111,10 @@ def test_images_are_sent_to_the_model(bench, server, tmp_path):
     assert "100.0% (1/1)" in result.output
     parts = server[0]["messages"][0]["content"]
     assert parts[1]["image_url"]["url"] == "data:image/png;base64,cG5n"
+
+
+@pytest.mark.parametrize("extra", [["--prompt", "{typo}"], ["--score", "fields"], ["--score", "nope"]])
+def test_bad_setup_fails_before_any_paid_call(bench, server, extra):
+    result = bench(*extra)
+    assert result.exit_code == 2
+    assert server == []

@@ -6,7 +6,7 @@ import typer
 from .data import load_examples
 from .report import Result, seconds, summarise
 from .runner import build_messages, open_cache, run_call
-from .scoring import load_scorer
+from .scoring import exact, fields, load_scorer, parse_expected
 
 app = typer.Typer(add_completion=False)
 
@@ -27,9 +27,18 @@ def main(
         raise typer.BadParameter("Give either --prompt or --prompt-file.")
     template = prompt if prompt is not None else prompt_file.read_text(encoding="utf-8")
 
-    examples = load_examples(data)
-    requests = [build_messages(template, example) for example in examples]
-    scorer = load_scorer(score)
+    # Check everything before the first call, because calls cost money.
+    try:
+        examples = load_examples(data)
+        requests = [build_messages(template, example) for example in examples]
+        scorer = load_scorer(score)
+        for example in examples:
+            if scorer is fields:
+                parse_expected(example.expected)
+            elif scorer is exact and not isinstance(example.expected, str):
+                raise ValueError("'expected.<field>' columns need --score fields or a custom function")
+    except ValueError as error:
+        raise typer.BadParameter(str(error))
 
     db = open_cache(cache)
     results: dict[str, list[Result]] = {}
