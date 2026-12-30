@@ -1,4 +1,4 @@
-"""Load labelled examples from a CSV file."""
+"""Load labelled examples from a CSV file or a folder."""
 import base64
 import csv
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ class Example:
 
 
 def load_examples(path: Path) -> list[Example]:
-    examples = _load_csv(path)
+    examples = _load_folder(path) if path.is_dir() else _load_csv(path)
     if not examples:
         raise DataError(f"No examples found in {path}")
     return examples
@@ -52,6 +52,22 @@ def _load_csv(path: Path) -> list[Example]:
                     inputs["file"] = text
             examples.append(Example(row.get("id") or f"row {number}", inputs, expected, image))
         return examples
+
+
+def _load_folder(folder: Path) -> list[Example]:
+    files = sorted(p for p in folder.iterdir() if p.is_file() and not p.name.startswith("."))
+    labels = {p.name.rsplit(".expected.", 1)[0]: p for p in files if ".expected." in p.name}
+    examples = []
+    for path in files:
+        if ".expected." in path.name:
+            continue
+        label = labels.pop(path.stem, None)
+        if label is None:
+            continue
+        text, image = _read_input(path)
+        inputs = {} if image else {"input": text}
+        examples.append(Example(path.name, inputs, label.read_text(encoding="utf-8"), image))
+    return examples
 
 
 def _read_input(path: Path) -> tuple[str, str | None]:

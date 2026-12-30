@@ -42,3 +42,13 @@ def test_bad_csv_is_rejected(tmp_path, content, message):
     path.write_text(content)
     with pytest.raises(DataError, match=message):
         load_examples(path)
+
+
+def test_folder_pairs_inputs_with_expected_files(tmp_path):
+    (tmp_path / "a.txt").write_text("first")
+    (tmp_path / "a.expected.txt").write_text("one\n")
+    (tmp_path / "b.png").write_bytes(b"png")
+    (tmp_path / "b.expected.json").write_text('{"n": 2}')
+    a, b = load_examples(tmp_path)
+    assert (a.id, a.inputs, a.expected) == ("a.txt", {"input": "first"}, "one\n")
+    assert b.image and b.expected == '{"n": 2}'
