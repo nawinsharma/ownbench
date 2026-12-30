@@ -63,10 +63,12 @@ def _load_folder(folder: Path) -> list[Example]:
             continue
         label = labels.pop(path.stem, None)
         if label is None:
-            continue
+            raise DataError(f"{path.name} needs its own {path.stem}.expected.txt or {path.stem}.expected.json")
         text, image = _read_input(path)
         inputs = {} if image else {"input": text}
         examples.append(Example(path.name, inputs, label.read_text(encoding="utf-8"), image))
+    if labels:
+        raise DataError(f"{next(iter(labels.values())).name} has no matching input file")
     return examples
 
 

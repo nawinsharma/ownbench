@@ -52,3 +52,15 @@ def test_folder_pairs_inputs_with_expected_files(tmp_path):
     a, b = load_examples(tmp_path)
     assert (a.id, a.inputs, a.expected) == ("a.txt", {"input": "first"}, "one\n")
     assert b.image and b.expected == '{"n": 2}'
+
+
+def test_folder_input_without_expected_is_rejected(tmp_path):
+    (tmp_path / "a.txt").write_text("first")
+    with pytest.raises(DataError, match="a.txt"):
+        load_examples(tmp_path)
+
+
+def test_folder_expected_without_input_is_rejected(tmp_path):
+    (tmp_path / "a.expected.txt").write_text("x")
+    with pytest.raises(DataError, match="a.expected.txt"):
+        load_examples(tmp_path)
