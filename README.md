@@ -47,6 +47,15 @@ Open `ownbench-report.html` when it finishes. Model names follow [LiteLLM](https
 
 Field matching ignores case, code fences and extra fields. It treats `1200.5` and `1200.50` as equal, but not `42` and `0042`. A custom function can return partial credit from 0 to 1.
 
+## Reading the results
+
+- Accuracy counts fully correct answers and always shows the sample size. A failed call counts as wrong and appears in the errors column.
+- Latency is measured one call at a time with no retries. The first call to a local model includes loading it, so compare the median.
+- Cost is LiteLLM's list-price estimate per 1,000 examples. It says `unknown` when there is no price, and `$0` for local models.
+- Models run with their provider's default settings, including reasoning.
+
+Answers are cached, so a re-run only calls the model for new examples, changed prompts and earlier errors. Changing the scorer is free. Use `--fresh` to call everything again.
+
 ## Tests
 
 ```bash
