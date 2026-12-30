@@ -1,5 +1,44 @@
 """Score a model's output against the expected output. Every score is from 0 to 1."""
+import json
 
 
 def exact(output: str, expected: str) -> float:
     return float(output.strip() == expected.strip())
+
+
+def fields(output: str, expected: str | dict) -> float:
+    checks = check_fields(output, expected)
+    return sum(checks.values()) / len(checks)
+
+
+def check_fields(output: str, expected: str | dict) -> dict[str, bool]:
+    """Say which expected fields the output got right. Extra output fields are ignored."""
+    expected = parse_expected(expected)
+    actual = _find_json_object(output)
+    if actual is None:
+        return dict.fromkeys(expected, False)
+    return {name: _same(actual.get(name), value) for name, value in expected.items()}
+
+
+def parse_expected(expected: str | dict) -> dict:
+    if isinstance(expected, str):
+        try:
+            expected = json.loads(expected)
+        except json.JSONDecodeError:
+            expected = None
+    if not isinstance(expected, dict) or not expected:
+        raise ValueError("field scoring needs a JSON object or 'expected.<field>' columns as the expected output")
+    return expected
+
+
+def _find_json_object(text: str) -> dict | None:
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _same(actual, expected) -> bool:
+    left, right = ("" if v is None else str(v).strip().casefold() for v in (actual, expected))
+    return left == right
