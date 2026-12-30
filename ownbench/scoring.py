@@ -1,6 +1,7 @@
 """Score a model's output against the expected output. Every score is from 0 to 1."""
 import json
 import re
+from decimal import Decimal, InvalidOperation
 
 
 def exact(output: str, expected: str) -> float:
@@ -45,4 +46,10 @@ def _find_json_object(text: str) -> dict | None:
 
 def _same(actual, expected) -> bool:
     left, right = ("" if v is None else str(v).strip().casefold() for v in (actual, expected))
-    return left == right
+    # "0042" is an identifier, not a number, so its zeros matter.
+    if left == right or any(re.match(r"0\d", v) for v in (left, right)):
+        return left == right
+    try:
+        return Decimal(left) == Decimal(right)
+    except InvalidOperation:
+        return False
