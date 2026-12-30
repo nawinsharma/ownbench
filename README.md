@@ -56,8 +56,20 @@ Field matching ignores case, code fences and extra fields. It treats `1200.5` an
 
 Answers are cached, so a re-run only calls the model for new examples, changed prompts and earlier errors. Changing the scorer is free. Use `--fresh` to call everything again.
 
+## Privacy
+
+Results stay in `.ownbench/cache.db` and the HTML report on your machine. Keys are read from the environment and never saved. Your examples are sent to the model providers you name, and nowhere else. LiteLLM also downloads its public price list at startup; set `LITELLM_LOCAL_MODEL_COST_MAP=True` to use the bundled copy.
+
+The report and cache contain your examples, so check them before sharing.
+
 ## Tests
 
 ```bash
 uv run pytest
 ```
+
+## What is next
+
+- Test on a second dataset from another developer
+- Confidence intervals and repeated runs, so small gaps are not mistaken for real ones
+- PDF input
