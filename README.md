@@ -3,3 +3,32 @@
 # ownbench
 
 Run your own examples through several models and see which is most accurate, fastest and cheapest for your task.
+
+You bring a CSV or a folder of labelled examples. ownbench calls each model with the same prompt, scores the answers, and writes one HTML report with the failed examples side by side.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+export OPENAI_API_KEY=...      # keys for whichever providers you use
+export ANTHROPIC_API_KEY=...
+
+uv run ownbench examples/invoices.csv \
+  --prompt-file examples/invoice-prompt.txt \
+  --score fields \
+  -m openai/<model> \
+  -m anthropic/<model> \
+  -m ollama_chat/qwen2.5vl:3b
+```
+
+Open `ownbench-report.html` when it finishes. Model names follow [LiteLLM](https://docs.litellm.ai/docs/providers). Use `ollama_chat/<name>` for local Ollama models.
+
+`examples/invoices.csv` holds 30 synthetic invoices written for this repo. Use them to try the tool, not to pick a model.
+
+## Tests
+
+```bash
+uv run pytest
+```
