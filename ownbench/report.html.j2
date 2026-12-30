@@ -62,12 +62,12 @@ With {{ total }} examples, one answer moves accuracy by {{ "%.1f"|format(100 / t
   </details>
   <div class="outputs">
     <div><h4>Expected</h4><p class="muted">Your label</p><pre>{{ example.expected|pretty }}</pre></div>
-    {% for model, result in outputs %}
+    {% for model, result, wrong in outputs %}
     <div><h4>{{ model }}</h4>
       {% if result.call.error %}<p class="bad">Error</p><pre>{{ result.call.error }}</pre>
       {% else %}
       <p class="{{ 'good' if result.correct else 'bad' }}">
-        {%- if result.correct %}Correct{% else %}Wrong{% endif %}
+        {%- if result.correct %}Correct{% elif wrong %}Wrong: {{ wrong|join(", ") }}{% else %}Wrong{% endif %}
         {%- if result.call.truncated %} (cut off at the token limit){% endif %}</p>
       <pre>{{ result.call.output or "(empty)" }}</pre>{% endif %}
     </div>

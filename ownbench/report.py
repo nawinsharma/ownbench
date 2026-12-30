@@ -9,6 +9,7 @@ from jinja2 import Environment, PackageLoader
 
 from .data import Example
 from .runner import Call
+from .scoring import check_fields
 
 
 @dataclass
@@ -71,7 +72,7 @@ def write_report(path: Path, dataset: str, prompt: str, scorer: str, examples: l
     for index, example in enumerate(examples):
         row = [(model, model_results[index]) for model, model_results in results.items()]
         if any(not result.correct for _, result in row):
-            failures.append((example, row))
+            failures.append((example, [(model, result, _wrong_fields(scorer, result, example)) for model, result in row]))
 
     environment = Environment(loader=PackageLoader("ownbench", "."), autoescape=True)
     environment.filters["seconds"] = seconds
@@ -84,3 +85,9 @@ def write_report(path: Path, dataset: str, prompt: str, scorer: str, examples: l
         created=datetime.now().strftime("%Y-%m-%d %H:%M"),
     )
     path.write_text(html, encoding="utf-8")
+
+
+def _wrong_fields(scorer: str, result: Result, example: Example) -> list[str]:
+    if scorer != "fields" or result.call.error:
+        return []
+    return [name for name, ok in check_fields(result.call.output, example.expected).items() if not ok]
