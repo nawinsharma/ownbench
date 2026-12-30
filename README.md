@@ -37,6 +37,16 @@ Open `ownbench-report.html` when it finishes. Model names follow [LiteLLM](https
 
 **Folder.** Pair each input with a label: `scan1.png` with `scan1.expected.json`, or `note.txt` with `note.expected.txt`. Text inputs fill `{input}`. PDFs are not supported, so convert them to images or text first.
 
+## Scoring
+
+| `--score` | An answer is correct when |
+| --- | --- |
+| `exact` (default) | it equals the expected text, ignoring surrounding whitespace |
+| `fields` | every expected JSON field matches |
+| `path/to/file.py:function` | your `function(output, expected)` returns `True` or `1` |
+
+Field matching ignores case, code fences and extra fields. It treats `1200.5` and `1200.50` as equal, but not `42` and `0042`. A custom function can return partial credit from 0 to 1.
+
 ## Tests
 
 ```bash
