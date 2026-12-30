@@ -1,4 +1,5 @@
 """Summarise results per model and write the HTML report."""
+import json
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -65,11 +66,18 @@ def summarise(model: str, results: list[Result]) -> Summary:
 
 
 def write_report(path: Path, dataset: str, prompt: str, scorer: str, examples: list[Example],
-                 summaries: list[Summary]) -> None:
+                 results: dict[str, list[Result]], summaries: list[Summary]) -> None:
+    failures = []
+    for index, example in enumerate(examples):
+        row = [(model, model_results[index]) for model, model_results in results.items()]
+        if any(not result.correct for _, result in row):
+            failures.append((example, row))
+
     environment = Environment(loader=PackageLoader("ownbench", "."), autoescape=True)
     environment.filters["seconds"] = seconds
+    environment.filters["pretty"] = lambda v: v if isinstance(v, str) else json.dumps(v, indent=2, ensure_ascii=False)
     html = environment.get_template("report.html.j2").render(
-        dataset=dataset, prompt=prompt, scorer=scorer, total=len(examples), summaries=summaries,
+        dataset=dataset, prompt=prompt, scorer=scorer, total=len(examples), summaries=summaries, failures=failures,
         best_accuracy=max(s.accuracy for s in summaries),
         best_latency=min((s.latency for s in summaries if s.latency is not None), default=None),
         best_cost=min((s.cost_per_1000 for s in summaries if s.cost_per_1000 is not None), default=None),

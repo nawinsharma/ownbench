@@ -19,6 +19,9 @@
   .good { color: var(--good); } .bad { color: var(--bad); }
   pre { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
         background: var(--panel); padding: 10px; border-radius: 6px; max-height: 320px; overflow-y: auto; }
+  .example { border-top: 1px solid var(--line); padding: 20px 0; }
+  .outputs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 12px; overflow-x: auto; }
+  .outputs h4 { font-size: .9rem; margin: 0 0 4px; overflow-wrap: anywhere; } .outputs p { font-size: .85rem; margin: 0 0 6px; }
   summary { cursor: pointer; margin-bottom: 12px; } img { max-width: 100%; max-height: 480px; }
 </style>
 </head>
@@ -48,5 +51,29 @@ With {{ total }} examples, one answer moves accuracy by {{ "%.1f"|format(100 / t
 
 <details><summary>Prompt</summary><pre>{{ prompt }}</pre></details>
 
+<h2>Failed examples</h2>
+<p class="muted">{{ failures|length }} of {{ total }} examples were missed by at least one model.</p>
+{% for example, outputs in failures %}
+<section class="example">
+  <h3>{{ example.id }}</h3>
+  <details><summary>Input</summary>
+    {% if example.image %}<img src="{{ example.image }}" alt="Input image for {{ example.id }}">{% endif %}
+    {% for name, text in example.inputs.items() if name != "id" %}<p class="muted">{{ name }}</p><pre>{{ text }}</pre>{% endfor %}
+  </details>
+  <div class="outputs">
+    <div><h4>Expected</h4><p class="muted">Your label</p><pre>{{ example.expected|pretty }}</pre></div>
+    {% for model, result in outputs %}
+    <div><h4>{{ model }}</h4>
+      {% if result.call.error %}<p class="bad">Error</p><pre>{{ result.call.error }}</pre>
+      {% else %}
+      <p class="{{ 'good' if result.correct else 'bad' }}">
+        {%- if result.correct %}Correct{% else %}Wrong{% endif %}
+        {%- if result.call.truncated %} (cut off at the token limit){% endif %}</p>
+      <pre>{{ result.call.output or "(empty)" }}</pre>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
 </body>
 </html>

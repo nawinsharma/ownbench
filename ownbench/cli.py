@@ -59,5 +59,5 @@ def main(
         errors = f"  {s.errors} errors" if s.errors else ""
         typer.echo(f"{s.model:<{width}}  {s.accuracy_text:<16}  {seconds(s.latency):>8}  {s.cost_text:>11}{errors}")
 
-    write_report(out, data.name, template, score, examples, summaries)
+    write_report(out, data.name, template, score, examples, results, summaries)
     typer.echo(f"\nReport: {out}")
