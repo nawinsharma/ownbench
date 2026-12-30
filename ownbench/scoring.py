@@ -52,7 +52,13 @@ def load_scorer(spec: str) -> Scorer:
     if not callable(function):
         raise ValueError(f"No function '{name}' in {path}")
 
-    return lambda output, expected: float(function(output, expected))
+    def scorer(output, expected):
+        score = float(function(output, expected))
+        if not 0 <= score <= 1:
+            raise ValueError(f"{spec} returned {score}. Scores must be between 0 and 1")
+        return score
+
+    return scorer
 
 
 def _find_json_object(text: str) -> dict | None:

@@ -49,6 +49,13 @@ def test_custom_function(tmp_path):
     assert scorer("5", "9") == 0.0
 
 
+def test_custom_score_out_of_range_is_rejected(tmp_path):
+    path = tmp_path / "s.py"
+    path.write_text("def bad(output, expected):\n    return 80\n")
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        load_scorer(f"{path}:bad")("a", "a")
+
+
 @pytest.mark.parametrize("spec", ["nope", "missing.py:f"])
 def test_unknown_scorer_is_rejected(spec):
     with pytest.raises(ValueError):
