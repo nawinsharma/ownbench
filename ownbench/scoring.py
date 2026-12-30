@@ -1,7 +1,12 @@
 """Score a model's output against the expected output. Every score is from 0 to 1."""
+import importlib.util
 import json
 import re
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Callable
+
+Scorer = Callable[[str, str | dict], float]
 
 
 def exact(output: str, expected: str) -> float:
@@ -31,6 +36,23 @@ def parse_expected(expected: str | dict) -> dict:
     if not isinstance(expected, dict) or not expected:
         raise ValueError("field scoring needs a JSON object or 'expected.<field>' columns as the expected output")
     return expected
+
+
+def load_scorer(spec: str) -> Scorer:
+    """Accept 'exact', 'fields' or 'path/to/file.py:function'."""
+    if spec in ("exact", "fields"):
+        return {"exact": exact, "fields": fields}[spec]
+    path, _, name = spec.rpartition(":")
+    if not Path(path).is_file():
+        raise ValueError(f"Unknown scorer '{spec}'. Use exact, fields or path/to/file.py:function")
+    module_spec = importlib.util.spec_from_file_location("ownbench_custom_scorer", path)
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    function = getattr(module, name, None)
+    if not callable(function):
+        raise ValueError(f"No function '{name}' in {path}")
+
+    return lambda output, expected: float(function(output, expected))
 
 
 def _find_json_object(text: str) -> dict | None:

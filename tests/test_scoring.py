@@ -1,6 +1,6 @@
 import pytest
 
-from ownbench.scoring import check_fields, exact, fields
+from ownbench.scoring import check_fields, exact, fields, load_scorer
 
 
 def test_exact_ignores_only_surrounding_whitespace():
@@ -39,3 +39,17 @@ def test_nested_values_are_compared():
     expected = '{"items": [{"qty": 2}]}'
     assert fields('{"items": [{"qty": "2"}]}', expected) == 1
     assert fields('{"items": [{"qty": 2}, {"qty": 3}]}', expected) == 0
+
+
+def test_custom_function(tmp_path):
+    path = tmp_path / "s.py"
+    path.write_text("def close(output, expected):\n    return abs(int(output) - int(expected)) < 2\n")
+    scorer = load_scorer(f"{path}:close")
+    assert scorer("5", "6") == 1.0
+    assert scorer("5", "9") == 0.0
+
+
+@pytest.mark.parametrize("spec", ["nope", "missing.py:f"])
+def test_unknown_scorer_is_rejected(spec):
+    with pytest.raises(ValueError):
+        load_scorer(spec)
