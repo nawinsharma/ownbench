@@ -20,6 +20,16 @@ def test_csv_with_a_column_per_expected_field(tmp_path):
     assert example.inputs == {"text": "hi"}
 
 
+def test_csv_file_column_loads_file_relative_to_csv(tmp_path):
+    (tmp_path / "a.txt").write_text("invoice text")
+    (tmp_path / "b.png").write_bytes(b"png")
+    path = tmp_path / "d.csv"
+    path.write_text("file,expected\na.txt,x\nb.png,y\n")
+    text, image = load_examples(path)
+    assert text.inputs["file"] == "invoice text"
+    assert image.image == "data:image/png;base64,cG5n"
+
+
 @pytest.mark.parametrize("content, message", [
     ("text,answer\nhi,x\n", "expected"),
     ("text,expected\nhi,\n", "row 2"),
