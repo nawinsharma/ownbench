@@ -3,6 +3,8 @@ name = "ownbench"
 version = "0.1.0"
 description = "Benchmark models on your own data, on your own machine."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["typer>=0.12", "litellm>=1.60", "jinja2>=3.1"]
 
