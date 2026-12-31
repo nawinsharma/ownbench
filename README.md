@@ -50,6 +50,8 @@ Field matching ignores case, code fences and extra fields. It treats `1200.5` an
 ## Reading the results
 
 - Accuracy counts fully correct answers and always shows the sample size. A failed call counts as wrong and appears in the errors column.
+- The 95% range shows how far accuracy could move with more examples like yours. 27 of 30 correct is 90%, but the range is 74-97%. If two models' ranges overlap a lot, add examples before picking a winner.
+- With `--score fields`, the report also shows accuracy per field, so you can see what each model gets wrong.
 - Latency is measured one call at a time with no retries. The first call to a local model includes loading it, so compare the median.
 - Cost is LiteLLM's list-price estimate per 1,000 examples. It says `unknown` when there is no price, and `$0` for local models.
 - Models run with their provider's default settings, including reasoning.
@@ -71,5 +73,9 @@ uv run pytest
 ## What is next
 
 - Test on a second dataset from another developer
-- Confidence intervals and repeated runs, so small gaps are not mistaken for real ones
+- Repeated runs, to show how consistent each model is
 - PDF input
+
+## License
+
+[MIT](LICENSE)
