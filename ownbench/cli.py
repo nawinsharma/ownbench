@@ -54,10 +54,10 @@ def main(
 
     summaries = sorted((summarise(name, r) for name, r in results.items()), key=lambda s: -s.accuracy)
     width = max(len(s.model) for s in summaries)
-    typer.echo(f"\n{'Model':<{width}}  {'Accuracy':<16}  {'Median':>8}  {'Cost/1,000':>11}")
+    typer.echo(f"\n{'Model':<{width}}  {'Accuracy':<16}  {'95% range':<9}  {'Median':>8}  {'Cost/1,000':>11}")
     for s in summaries:
         errors = f"  {s.errors} errors" if s.errors else ""
-        typer.echo(f"{s.model:<{width}}  {s.accuracy_text:<16}  {seconds(s.latency):>8}  {s.cost_text:>11}{errors}")
+        typer.echo(f"{s.model:<{width}}  {s.accuracy_text:<16}  {s.range_text:<9}  {seconds(s.latency):>8}  {s.cost_text:>11}{errors}")
 
     write_report(out, data.name, template, score, examples, results, summaries)
     typer.echo(f"\nReport: {out}")

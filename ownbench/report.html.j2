@@ -30,13 +30,14 @@
 <p class="muted">{{ total }} examples, scored by {{ scorer }}, {{ created }}</p>
 
 <div class="scroll"><table>
-  <thead><tr><th scope="col">Model</th><th scope="col">Accuracy</th>
+  <thead><tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">95% range</th>
     {% if scorer != "exact" %}<th scope="col">Average score</th>{% endif %}
     <th scope="col">Median latency</th><th scope="col">Slowest</th><th scope="col">Cost per 1,000</th><th scope="col">Errors</th></tr></thead>
   <tbody>
   {% for s in summaries %}
   <tr><td>{{ s.model }}</td>
     <td {% if s.accuracy == best_accuracy %}class="best"{% endif %}>{{ s.accuracy_text }}</td>
+    <td>{{ s.range_text }}</td>
     {% if scorer != "exact" %}<td>{{ "%.1f%%"|format(s.average_score * 100) }}</td>{% endif %}
     <td {% if s.latency is not none and s.latency == best_latency %}class="best"{% endif %}>{{ s.latency|seconds }}</td>
     <td>{{ s.slowest|seconds }}</td>
@@ -47,7 +48,7 @@
 </table></div>
 <p class="muted">Bold marks the best value in each column. Accuracy counts fully correct answers, and an error counts as wrong.
 Latency and cost cover answered calls only. Cost is LiteLLM's list-price estimate and excludes your own hardware.
-With {{ total }} examples, one answer moves accuracy by {{ "%.1f"|format(100 / total) }} points, so treat small gaps as ties.</p>
+The 95% range is where accuracy would plausibly land on more examples like these. If two models' ranges overlap a lot, add examples before picking a winner.</p>
 
 <details><summary>Prompt</summary><pre>{{ prompt }}</pre></details>
 

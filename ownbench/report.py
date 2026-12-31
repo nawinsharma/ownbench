@@ -2,6 +2,7 @@
 import json
 from dataclasses import dataclass
 from datetime import datetime
+from math import sqrt
 from pathlib import Path
 from statistics import mean, median
 
@@ -42,12 +43,27 @@ class Summary:
         return f"{self.accuracy:.1%} ({self.correct}/{self.total})"
 
     @property
+    def range_text(self) -> str:
+        low, high = accuracy_range(self.correct, self.total)
+        return f"{low * 100:.0f}-{high * 100:.0f}%"
+
+    @property
     def cost_text(self) -> str:
         return "unknown" if self.cost_per_1000 is None else f"${self.cost_per_1000:.4f}"
 
 
 def seconds(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.2f}s"
+
+
+def accuracy_range(correct: int, total: int) -> tuple[float, float]:
+    """95% Wilson interval. Unlike the textbook formula, it holds up on small samples and at 0% or 100%."""
+    z = 1.96
+    rate = correct / total
+    center = rate + z * z / (2 * total)
+    margin = z * sqrt(rate * (1 - rate) / total + z * z / (4 * total * total))
+    scale = 1 + z * z / total
+    return max(0.0, (center - margin) / scale), min(1.0, (center + margin) / scale)
 
 
 def summarise(model: str, results: list[Result]) -> Summary:

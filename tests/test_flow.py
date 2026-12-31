@@ -78,12 +78,14 @@ def test_three_models_are_compared(bench, server, tmp_path):
     good = row(result.output, GOOD)
     assert "100.0% (2/2)" in good
     assert "$0.1560" in good  # 1000 calls x (1000 in @ $0.15/M + 10 out @ $0.60/M)
+    assert "34-100%" in good
     assert "0.0% (0/2)" in row(result.output, BAD)
     assert "unknown" in row(result.output, BAD)
     assert "2 errors" in row(result.output, BROKEN)
 
     html = (tmp_path / "ownbench-report.html").read_text()
     assert "100.0% (2/2)" in html
+    assert "34-100%" in html
     assert "<script>alert" not in html and "&lt;script&gt;alert" in html
     assert "server says no" in html
 
