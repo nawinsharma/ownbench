@@ -50,6 +50,19 @@
 Latency and cost cover answered calls only. Cost is LiteLLM's list-price estimate and excludes your own hardware.
 The 95% range is where accuracy would plausibly land on more examples like these. If two models' ranges overlap a lot, add examples before picking a winner.</p>
 
+{% if by_field %}
+<h2>Accuracy per field</h2>
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Field</th>{% for model in by_field %}<th scope="col">{{ model }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for field in by_field.values()|first %}
+  <tr><td>{{ field }}</td>
+    {% for counts in by_field.values() %}{% set correct, total = counts[field] %}<td>{{ "%.1f%%"|format(100 * correct / total) }} ({{ correct }}/{{ total }})</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+
 <details><summary>Prompt</summary><pre>{{ prompt }}</pre></details>
 
 <h2>Failed examples</h2>

@@ -86,8 +86,17 @@ def test_three_models_are_compared(bench, server, tmp_path):
     html = (tmp_path / "ownbench-report.html").read_text()
     assert "100.0% (2/2)" in html
     assert "34-100%" in html
+    assert "Accuracy per field" not in html  # only for field scoring
     assert "<script>alert" not in html and "&lt;script&gt;alert" in html
     assert "server says no" in html
+
+
+def test_report_shows_accuracy_per_field(bench, tmp_path):
+    (tmp_path / "d.csv").write_text("country,expected.city\nFrance,Paris\n")
+    bench("--score", "fields", models=[GOOD])
+    html = (tmp_path / "ownbench-report.html").read_text()
+    assert "Accuracy per field" in html
+    assert "<td>city</td>" in html and "0.0% (0/1)" in html
 
 
 def test_rerun_uses_cache_and_retries_only_errors(bench, server):

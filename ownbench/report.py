@@ -82,6 +82,16 @@ def summarise(model: str, results: list[Result]) -> Summary:
     )
 
 
+def field_accuracy(examples: list[Example], results: list[Result]) -> dict[str, tuple[int, int]]:
+    """Return field -> (correct, total). A failed call gets every field wrong."""
+    counts: dict[str, tuple[int, int]] = {}
+    for example, result in zip(examples, results):
+        for name, ok in check_fields(result.call.output, example.expected).items():
+            correct, total = counts.get(name, (0, 0))
+            counts[name] = (correct + ok, total + 1)
+    return counts
+
+
 def write_report(path: Path, dataset: str, prompt: str, scorer: str, examples: list[Example],
                  results: dict[str, list[Result]], summaries: list[Summary]) -> None:
     failures = []
@@ -90,11 +100,16 @@ def write_report(path: Path, dataset: str, prompt: str, scorer: str, examples: l
         if any(not result.correct for _, result in row):
             failures.append((example, [(model, result, _wrong_fields(scorer, result, example)) for model, result in row]))
 
+    by_field = {}
+    if scorer == "fields":
+        by_field = {s.model: field_accuracy(examples, results[s.model]) for s in summaries}
+
     environment = Environment(loader=PackageLoader("ownbench", "."), autoescape=True)
     environment.filters["seconds"] = seconds
     environment.filters["pretty"] = lambda v: v if isinstance(v, str) else json.dumps(v, indent=2, ensure_ascii=False)
     html = environment.get_template("report.html.j2").render(
         dataset=dataset, prompt=prompt, scorer=scorer, total=len(examples), summaries=summaries, failures=failures,
+        by_field=by_field,
         best_accuracy=max(s.accuracy for s in summaries),
         best_latency=min((s.latency for s in summaries if s.latency is not None), default=None),
         best_cost=min((s.cost_per_1000 for s in summaries if s.cost_per_1000 is not None), default=None),
